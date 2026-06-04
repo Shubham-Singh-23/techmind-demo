@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechMinds Academy – Demo Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07080f;
+    --card: #0d0f1e;
+    --border: rgba(0,255,200,0.15);
+    --accent: #00ffc8;
+    --accent2: #0088ff;
+    --text: #e8eaf0;
+    --muted: rgba(255,255,255,0.45);
+    --selected: rgba(0,255,200,0.15);
+    --correct: #00e676;
+    --wrong: #ff4d6d;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    padding: 30px 16px 60px;
+  }
+  .header { text-align: center; margin-bottom: 32px; }
+  .academy-tag {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--accent);
+    border: 1px solid rgba(0,255,200,0.3);
+    border-radius: 20px;
+    padding: 5px 16px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(20px, 5vw, 34px);
+    font-weight: 900;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .header-sub { font-size: 14px; color: var(--muted); letter-spacing: 1px; }
+  .info-bar { display: flex; justify-content: center; gap: 16px; margin-top: 16px; flex-wrap: wrap; }
+  .info-chip {
+    background: rgba(0,255,200,0.06);
+    border: 1px solid rgba(0,255,200,0.2);
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+
+  /* Progress */
+  .progress-wrap { max-width: 780px; margin: 0 auto 24px; }
+  .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted); margin-bottom: 6px;
+    font-family: 'Space Mono', monospace;
+  }
+  .progress-bar { height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .container { max-width: 780px; margin: 0 auto; }
+
+  /* Question card */
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .q-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .q-tag {
+    background: rgba(0,255,200,0.08);
+    border: 1px solid rgba(0,255,200,0.2);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  .q-tag.mid {
+    background: rgba(0,136,255,0.08);
+    border-color: rgba(0,136,255,0.25);
+    color: var(--accent2);
+  }
+  .q-text { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 16px; line-height: 1.5; }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+
+  .option {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.75);
+    transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 10px;
+    text-align: left;
+    width: 100%;
+  }
+  .option:hover { background: rgba(0,255,200,0.07); border-color: rgba(0,255,200,0.3); color: #fff; }
+  .option.selected {
+    background: var(--selected);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .option.selected .opt-letter { background: var(--accent); color: #000; }
+
+  /* After submit */
+  .option.correct { background: rgba(0,230,118,0.12); border-color: var(--correct); color: var(--correct); }
+  .option.wrong { background: rgba(255,77,109,0.1); border-color: var(--wrong); color: var(--wrong); }
+  .option.correct .opt-letter { background: var(--correct); color: #000; }
+  .option.wrong .opt-letter { background: var(--wrong); color: #fff; }
+  .option.disabled { cursor: default; pointer-events: none; }
+
+  .opt-letter {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+
+  /* Section divider */
+  .section-divider { text-align: center; margin: 28px 0 20px; position: relative; }
+  .section-divider::before {
+    content: '';
+    position: absolute; top: 50%; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,200,0.3), transparent);
+  }
+  .section-label {
+    display: inline-block;
+    background: var(--bg);
+    padding: 0 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    position: relative;
+  }
+
+  /* Submit button */
+  .submit-wrap { text-align: center; margin: 32px 0; }
+  .submit-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 14px 48px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 30px rgba(0,255,200,0.2);
+  }
+  .submit-btn:hover { transform: scale(1.05); box-shadow: 0 0 40px rgba(0,255,200,0.35); }
+  .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .warn-text { font-size: 13px; color: #ff4d6d; margin-top: 10px; display: none; }
+
+  /* Score panel */
+  .score-panel {
+    background: var(--card);
+    border: 1px solid rgba(0,255,200,0.3);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-top: 32px;
+    display: none;
+  }
+  .score-panel.show { display: block; }
+  .score-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+  .score-number {
+    font-family: 'Orbitron', monospace;
+    font-size: 64px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .score-denom { font-size: 22px; color: var(--muted); margin: 6px 0 20px; font-family: 'Space Mono', monospace; }
+  .level-badge {
+    display: inline-block;
+    margin: 12px 0;
+    padding: 10px 28px;
+    border-radius: 30px;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .score-message { font-size: 15px; color: var(--muted); margin-top: 14px; line-height: 1.6; }
+
+  /* Answer review */
+  .review-btn {
+    margin-top: 24px;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 10px 28px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .review-btn:hover { background: rgba(0,255,200,0.1); }
+
+  .answer-box {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: rgba(0,255,200,0.04);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+    display: none;
+    line-height: 1.6;
+  }
+  .answer-box.show { display: block; }
+  .answer-box strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="academy-tag">⚡ TECHMIND ACADEMY</div>
+  <h1>DEMO ASSESSMENT TEST</h1>
+  <div class="header-sub">Computer Science · AI · Data · General Tech</div>
+  <div class="info-bar">
+    <div class="info-chip">📋 30 Questions</div>
+    <div class="info-chip">⏱ 30 Minutes</div>
+    <div class="info-chip">🎯 Select & Submit</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Questions Attempted</span>
+      <span id="prog-text">0 / 30</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="submit-wrap">
+    <button class="submit-btn" id="submit-btn" onclick="submitExam()">SUBMIT EXAM</button>
+    <div class="warn-text" id="warn-text">⚠️ Please attempt all 30 questions before submitting!</div>
+  </div>
+
+  <div class="score-panel" id="score-panel">
+    <div class="score-title">🎓 EXAM RESULT</div>
+    <div class="score-number" id="score-num">--</div>
+    <div class="score-denom">out of 30</div>
+    <div class="level-badge" id="level-badge"></div>
+    <div class="score-message" id="score-msg"></div>
+    <br>
+    <button class="review-btn" onclick="toggleReview()">📋 VIEW ANSWER REVIEW</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  { section:"EASY LEVEL", tag:"easy", q:"What does CPU stand for?", opts:["Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Unit"], ans:0, exp:"CPU = Central Processing Unit. It is the brain of a computer that executes instructions." },
+  { section:null, tag:"easy", q:"Which of the following is an input device?", opts:["Monitor","Printer","Keyboard","Speaker"], ans:2, exp:"A keyboard is an input device. Monitor, Printer, and Speaker are output devices." },
+  { section:null, tag:"easy", q:"What does 'www' stand for in a website address?", opts:["World Wide Web","World Web Work","Wide World Web","Web World Wide"], ans:0, exp:"WWW = World Wide Web. It is a system of interlinked web pages accessible via the internet." },
+  { section:null, tag:"easy", q:"Which is the smallest unit of data in a computer?", opts:["Byte","Kilobyte","Bit","Megabyte"], ans:2, exp:"A Bit (binary digit) is the smallest unit of data, represented as 0 or 1." },
+  { section:null, tag:"easy", q:"What does 'AI' stand for?", opts:["Automated Internet","Artificial Intelligence","Auto Input","Advanced Information"], ans:1, exp:"AI = Artificial Intelligence. It refers to machines that simulate human intelligence." },
+  { section:null, tag:"easy", q:"Which of these is a web browser?", opts:["MS Word","Google Chrome","Windows 11","Adobe PDF"], ans:1, exp:"Google Chrome is a web browser. MS Word is a word processor, Windows 11 is an OS." },
+  { section:null, tag:"easy", q:"What is Excel mainly used for?", opts:["Video editing","Spreadsheets & calculations","Making presentations","Browsing internet"], ans:1, exp:"MS Excel is used for spreadsheets, data entry, and calculations." },
+  { section:null, tag:"easy", q:"What does 'RAM' stand for?", opts:["Random Access Memory","Read All Memory","Run Active Mode","Remote Access Module"], ans:0, exp:"RAM = Random Access Memory. It is temporary memory used by a computer while running programs." },
+  { section:null, tag:"easy", q:"Which key deletes a character before the cursor?", opts:["Delete","End","Backspace","Escape"], ans:2, exp:"The Backspace key deletes the character to the left (before) the cursor." },
+  { section:null, tag:"easy", q:"What is the full form of PDF?", opts:["Portable Document Format","Print Document File","Personal Data Format","Public Display File"], ans:0, exp:"PDF = Portable Document Format. Created by Adobe, it preserves document formatting." },
+  { section:null, tag:"easy", q:"Which of the following is a social media platform?", opts:["Google Drive","Instagram","MS Paint","Zoom"], ans:1, exp:"Instagram is a social media platform for sharing photos and videos." },
+  { section:null, tag:"easy", q:"What is the shortcut to copy selected text?", opts:["Ctrl + V","Ctrl + X","Ctrl + C","Ctrl + Z"], ans:2, exp:"Ctrl+C = Copy, Ctrl+V = Paste, Ctrl+X = Cut, Ctrl+Z = Undo." },
+  { section:null, tag:"easy", q:"What is ChatGPT?", opts:["A video game","A music app","An AI chatbot","A social network"], ans:2, exp:"ChatGPT is an AI chatbot developed by OpenAI that can have conversations and answer questions." },
+  { section:null, tag:"easy", q:"Which company made the Windows operating system?", opts:["Apple","Google","Microsoft","Samsung"], ans:2, exp:"Microsoft created and developed the Windows operating system." },
+  { section:null, tag:"easy", q:"What does 'URL' stand for?", opts:["Universal Resource Locator","Uniform Resource Locator","Unique Reference Link","User Resource Layer"], ans:1, exp:"URL = Uniform Resource Locator. It is the web address used to access a website." },
+  { section:"MID LEVEL", tag:"mid", q:"In a spreadsheet, which symbol starts a formula?", opts:["#","%","=","@"], ans:2, exp:"In Excel/Google Sheets, formulas always start with '=' sign (e.g., =SUM(A1:A5))." },
+  { section:null, tag:"mid", q:"What does an algorithm mean in computing?", opts:["A type of virus","Step-by-step instructions to solve a problem","A programming language","A computer hardware part"], ans:1, exp:"An algorithm is a set of step-by-step instructions designed to solve a specific problem." },
+  { section:null, tag:"mid", q:"Which of these is NOT a programming language?", opts:["Python","Java","HTML","Photoshop"], ans:3, exp:"Photoshop is graphic design software, not a programming language. Python, Java, HTML are programming/markup languages." },
+  { section:null, tag:"mid", q:"What does 'Data' mean in computing?", opts:["Only numbers","Raw facts and figures stored in a computer","Internet connection speed","A type of software"], ans:1, exp:"Data refers to raw facts and figures (numbers, text, images) that a computer stores and processes." },
+  { section:null, tag:"mid", q:"Which Excel function adds a range of numbers?", opts:["=COUNT()","=AVERAGE()","=SUM()","=MAX()"], ans:2, exp:"=SUM() adds all numbers in a range. e.g., =SUM(A1:A10) adds values from A1 to A10." },
+  { section:null, tag:"mid", q:"What is 'Cloud Storage'?", opts:["Storing data in the sky","Storing data on remote internet servers","A type of RAM","A USB storage device"], ans:1, exp:"Cloud storage means saving data on remote servers accessed via internet (e.g., Google Drive, OneDrive)." },
+  { section:null, tag:"mid", q:"What is 'Machine Learning'?", opts:["Teaching machines to repair themselves","A way for AI to learn from data without being explicitly programmed","Installing software on machines","A type of computer hardware"], ans:1, exp:"Machine Learning is a type of AI where systems learn patterns from data to make decisions or predictions." },
+  { section:null, tag:"mid", q:"Which best describes 'Big Data'?", opts:["A large computer","Extremely large datasets too complex for traditional tools","A type of hard disk","A programming language"], ans:1, exp:"Big Data refers to extremely large and complex datasets that require special tools to process and analyze." },
+  { section:null, tag:"mid", q:"What is a 'database'?", opts:["A type of computer virus","An organized collection of structured data","A graphics software","A type of internet connection"], ans:1, exp:"A database is an organized collection of structured information or data stored electronically." },
+  { section:null, tag:"mid", q:"What does 'HTML' stand for?", opts:["High Transfer Markup Language","HyperText Markup Language","Hyper Tool Making Language","Home Text Making Language"], ans:1, exp:"HTML = HyperText Markup Language. It is the standard language used to create web pages." },
+  { section:null, tag:"mid", q:"Which is an example of AI in daily life?", opts:["Using a calculator","Google Maps suggesting fastest route","Typing on a keyboard","Saving a file"], ans:1, exp:"Google Maps uses AI to analyze traffic data and suggest the fastest route in real time." },
+  { section:null, tag:"mid", q:"What is 'Prompt Engineering' in AI?", opts:["Building AI hardware","Writing effective instructions to get better results from AI","Coding a new AI model","Installing AI software"], ans:1, exp:"Prompt Engineering is the skill of writing clear and effective instructions to get the best results from AI tools like ChatGPT." },
+  { section:null, tag:"mid", q:"What does 'Cybersecurity' protect against?", opts:["Power cuts","Unauthorized access and attacks on computer systems","Slow internet","Hardware damage only"], ans:1, exp:"Cybersecurity involves protecting computer systems, networks, and data from unauthorized access and attacks." },
+  { section:null, tag:"mid", q:"In data analysis, what is a 'Chart' used for?", opts:["Writing text documents","Visual representation of data","Storing large files","Sending emails"], ans:1, exp:"A chart visually represents data (bar charts, pie charts) to make it easier to understand patterns and comparisons." },
+  { section:null, tag:"mid", q:"Which Indian government program promotes digital technology use across India?", opts:["Make in India","Digital India","Swachh Bharat","Startup India"], ans:1, exp:"Digital India is a Government of India initiative to ensure digital access and literacy — important for IAS prep too!" },
+];
+
+let selected = new Array(30).fill(-1);
+let submitted = false;
+let reviewShown = false;
+
+function buildQuiz() {
+  const container = document.getElementById('quiz');
+  let html = '';
+  questions.forEach((q, i) => {
+    if (q.section) {
+      html += `<div class="section-divider"><span class="section-label">${q.section}</span></div>`;
+    }
+    html += `<div class="q-card" id="card-${i}">
+      <div class="q-number">Q${String(i+1).padStart(2,'0')} <span class="q-tag ${q.tag}">${q.tag.toUpperCase()}</span></div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">`;
+    ['A','B','C','D'].forEach((letter, j) => {
+      html += `<button class="option" id="opt-${i}-${j}" onclick="selectAnswer(${i},${j})">
+        <span class="opt-letter">${letter}</span>${q.opts[j]}
+      </button>`;
+    });
+    html += `</div>
+      <div class="answer-box" id="ans-${i}"><strong>✓ Correct: ${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}</strong><br>${q.exp}</div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function selectAnswer(qIdx, optIdx) {
+  if (submitted) return;
+  const opts = document.querySelectorAll(`[id^="opt-${qIdx}-"]`);
+  opts.forEach(o => o.classList.remove('selected'));
+  document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+  selected[qIdx] = optIdx;
+  updateProgress();
+}
+
+function updateProgress() {
+  const done = selected.filter(s => s !== -1).length;
+  const pct = (done / 30) * 100;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `${done} / 30`;
+}
+
+function submitExam() {
+  const unattempted = selected.filter(s => s === -1).length;
+  if (unattempted > 0) {
+    const warn = document.getElementById('warn-text');
+    warn.style.display = 'block';
+    warn.textContent = `⚠️ You have ${unattempted} unanswered question(s). Please attempt all before submitting!`;
+    return;
+  }
+
+  submitted = true;
+  document.getElementById('warn-text').style.display = 'none';
+  document.getElementById('submit-btn').disabled = true;
+
+  let score = 0;
+  questions.forEach((q, i) => {
+    const opts = document.querySelectorAll(`[id^="opt-${i}-"]`);
+    opts.forEach(o => o.classList.add('disabled'));
+    if (selected[i] === q.ans) score++;
+  });
+
+  showScore(score);
+}
+
+function showScore(score) {
+  const panel = document.getElementById('score-panel');
+  panel.classList.add('show');
+  document.getElementById('score-num').textContent = score;
+
+  const badge = document.getElementById('level-badge');
+  const msg = document.getElementById('score-msg');
+  let label, color, message;
+
+  if (score >= 25) {
+    label = '🔥 EXCELLENT – ADVANCED LEVEL';
+    color = '#00ffc8';
+    message = 'Outstanding performance! You have strong fundamentals. Ready for advanced AI & Python training!';
+  } else if (score >= 18) {
+    label = '✅ GOOD – MID LEVEL';
+    color = '#0088ff';
+    message = 'Good effort! You have decent basics. A structured course will take you to the next level quickly.';
+  } else if (score >= 10) {
+    label = '📘 AVERAGE – FOUNDATION LEVEL';
+    color = '#ffaa00';
+    message = 'Fair attempt. We will start from solid foundations and build up your tech skills step by step.';
+  } else {
+    label = '🌱 BEGINNER – START FROM SCRATCH';
+    color = '#ff4d6d';
+    message = 'No worries! Everyone starts somewhere. We will build everything from the ground up together!';
+  }
+
+  badge.textContent = label;
+  badge.style.background = color + '18';
+  badge.style.border = `1px solid ${color}`;
+  badge.style.color = color;
+  msg.textContent = message;
+
+  panel.scrollIntoView({ behavior: 'smooth' });
+}
+
+function toggleReview() {
+  reviewShown = !reviewShown;
+  questions.forEach((q, i) => {
+    const opts = document.querySelectorAll(`[id^="opt-${i}-"]`);
+    if (reviewShown) {
+      opts[selected[i]]?.classList.add(selected[i] === q.ans ? 'correct' : 'wrong');
+      if (selected[i] !== q.ans) opts[q.ans].classList.add('correct');
+      document.getElementById(`ans-${i}`).classList.add('show');
+    } else {
+      opts.forEach(o => { o.classList.remove('correct','wrong'); });
+      if (selected[i] !== -1) opts[selected[i]]?.classList.add('selected');
+      document.getElementById(`ans-${i}`).classList.remove('show');
+    }
+  });
+  document.querySelector('.review-btn').textContent = reviewShown ? '🔼 HIDE REVIEW' : '📋 VIEW ANSWER REVIEW';
+  if (reviewShown) document.getElementById('card-0').scrollIntoView({ behavior: 'smooth' });
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
